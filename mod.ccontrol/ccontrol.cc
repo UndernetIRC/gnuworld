@@ -4966,9 +4966,9 @@ bool ccontrol::glineChannelUsers(iClient* theClient, Channel* theChan, const str
                 newLog->User = "Unknown";
             newLog->CommandName = (excludeChanWithOper) ? "FORCECHANGLINE" : "SCHANGLINE";
             DailyLog(newLog);
-        }
 #endif
         }
+    }
 
         return success;
     }
