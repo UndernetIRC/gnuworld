@@ -456,6 +456,12 @@ void chanfix::OnDetach(const std::string& reason) {
     /* Delete our sqlManager */
     theManager->removeManager();
 
+    /* Release the op sets attached to connected clients */
+    for (xNetwork::const_clientIterator ptr = Network->clients_begin();
+         ptr != Network->clients_end(); ++ptr) {
+        delete static_cast<clientOpsType*>(ptr->second->removeCustomData(this));
+    }
+
     /* Finally, close our logs */
     if (adminLog.is_open())
         adminLog.close();
@@ -852,13 +858,8 @@ void chanfix::OnEvent(const eventType& whichEvent, void* data1, void* data2, voi
     case EVT_QUIT: {
         iClient* theClient = static_cast<iClient*>((whichEvent == EVT_QUIT) ? data1 : data2);
 
-        clientOpsType* myOps = findMyOps(theClient);
-        if (!myOps->empty()) {
-            for (clientOpsType::iterator ptr = myOps->begin(); ptr != myOps->end();)
-                lostOp(*ptr++, theClient, myOps);
-        } else {
-            delete myOps;
-        }
+        /* Release the client's op set, if it has one */
+        delete static_cast<clientOpsType*>(theClient->removeCustomData(this));
 
         /* Now we need to remove this iClient from the auth map */
         authMapType::iterator ptr = authMap.find(theClient->getAccount());
@@ -1666,18 +1667,23 @@ void chanfix::gotOpped(Channel* thisChan, iClient* thisClient) {
 }
 
 void chanfix::lostOp(const std::string& channel, iClient* theClient, clientOpsType* myOps) {
+    /* Only look at the set attached to the client: allocating one here
+     * (as findMyOps() does) would leak it for clients holding no ops. */
     if (myOps == NULL)
-        myOps = findMyOps(theClient);
+        myOps = static_cast<clientOpsType*>(theClient->getCustomData(this));
 
-    if (myOps->empty())
+    if (myOps == NULL)
         return;
 
     clientOpsType::iterator ptr = myOps->find(channel);
-    if (ptr != myOps->end()) {
-        myOps->erase(ptr);
+    if (ptr == myOps->end())
+        return;
+
+    myOps->erase(ptr);
+    if (myOps->empty()) {
+        /* Last op gone: detach and free the set */
         theClient->removeCustomData(this);
-        if (!myOps->empty())
-            theClient->setCustomData(this, static_cast<void*>(myOps));
+        delete myOps;
     }
 }
 
