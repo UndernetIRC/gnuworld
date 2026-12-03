@@ -1115,9 +1115,11 @@ void dronescan::OnDetach(const std::string& message) {
     }
 
     /* Unregister the join counting timer */
-    if (!MyUplink->UnRegisterTimer(tidClearJoinCounter, 0) ||
-        !MyUplink->UnRegisterTimer(tidClearNickCounter, 0) ||
-        !MyUplink->UnRegisterTimer(tidClearActiveList, 0)) {
+    bool timersOk = MyUplink->UnRegisterTimer(tidClearJoinCounter, 0);
+    timersOk = MyUplink->UnRegisterTimer(tidClearNickCounter, 0) && timersOk;
+    timersOk = MyUplink->UnRegisterTimer(tidClearActiveList, 0) && timersOk;
+    timersOk = MyUplink->UnRegisterTimer(tidGlineQueue, 0) && timersOk;
+    if (!timersOk) {
         elog << "dronescan::~dronescan> "
              << "Could not unregister timer. Expect problems shortly." << std::endl;
     }

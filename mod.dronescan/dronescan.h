@@ -884,7 +884,7 @@ class dronescan : public xClient {
 
     /** How often to show drone channels on join test */
     unsigned int dcInterval;
-    xServer::timerID tidClearActiveList;
+    xServer::timerID tidClearActiveList = 0;
 
     /** What level to log to the console. */
     int consoleLevel;
@@ -896,12 +896,12 @@ class dronescan : public xClient {
     Timer* theTimer;
 
     /** Timers for GNUWorld triggered events. */
-    xServer::timerID tidClearJoinCounter;
-    xServer::timerID tidClearNickCounter;
-    xServer::timerID tidGlineQueue;
-    xServer::timerID tidRepeatGC;       // periodic sweep of expired repeat entries
-    xServer::timerID tidSecondSpyCheck; // periodic sweep for 2nd-spy-client joins
-    xServer::timerID tidSpyJoinRetry;   // periodic sweep for missing primary spy-client joins
+    xServer::timerID tidClearJoinCounter = 0;
+    xServer::timerID tidClearNickCounter = 0;
+    xServer::timerID tidGlineQueue = 0;
+    xServer::timerID tidRepeatGC = 0;       // periodic sweep of expired repeat entries
+    xServer::timerID tidSecondSpyCheck = 0; // periodic sweep for 2nd-spy-client joins
+    xServer::timerID tidSpyJoinRetry = 0;   // periodic sweep for missing primary spy-client joins
 
     /** Command map type. */
     typedef std::map<std::string, Command*, noCaseCompare> commandMapType;
