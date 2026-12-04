@@ -18,16 +18,26 @@ access to add and modify databases within it.
 
 Create the database
 -------------------
-> createdb cservice
+> createdb -E SQL_ASCII -T template0 cservice
 
 Note that this assumes that the cservice database does not already exist.
 
-Install the pl language
------------------------
-The following command assumes (in addition to above conditions) that the
-pgsql libraries are located in /usr/local/pgsql/lib:
+The translation and help files (cservice.translations.sql,
+cservice.help.sql) contain raw 8-bit text in several legacy character
+sets, one per language, so they are meant for a SQL_ASCII database.
+Loading them into a UTF8 database (the PostgreSQL default) fails with
+"invalid byte sequence for encoding UTF8".  If you must use a UTF8
+database, load those two files with PGCLIENTENCODING=LATIN1; that
+imports everything, but languages that are not Latin-1 will be
+mis-encoded.
 
-> createlang -L /usr/local/pgsql/lib plpgsql cservice
+The pl language
+---------------
+PL/pgSQL is installed by default since PostgreSQL 9.0 (and createlang
+was removed in PostgreSQL 10), so there is nothing to do on any
+supported version.  Only on very old servers:
+
+> createlang plpgsql cservice
 
 Load the schema
 ---------------
