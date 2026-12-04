@@ -1062,7 +1062,6 @@ void ccontrol::OnEvent(const eventType& theEvent, void* Data1, void* Data2, void
         iClient* tmpUser =
             (theEvent == EVT_QUIT) ? static_cast<iClient*>(Data1) : static_cast<iClient*>(Data2);
         --curUsers;
-        string tIP = xIP(tmpUser->getIP()).GetNumericIP(true);
         ipLDropClient(tmpUser);
         ccUserData* UserData = static_cast<ccUserData*>(tmpUser->getCustomData(this));
         tmpUser->removeCustomData(this);
@@ -1225,13 +1224,10 @@ void ccontrol::OnEvent(const eventType& theEvent, void* Data1, void* Data2, void
         newGline->setHost(newG->getUserHost());
         newGline->setReason(newG->getReason());
         newGline->setExpires(newG->getExpiration());
-        if (saveGlines) {
-            newGline->Insert();
-            // need to load the id
-            newGline->loadData(newGline->getHost());
-        } else {
-            newGline->setId("-1");
-        }
+        // saveGlines is known to be true here (early return above)
+        newGline->Insert();
+        // need to load the id
+        newGline->loadData(newGline->getHost());
         addGline(newGline);
         break;
     }
