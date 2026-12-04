@@ -1123,14 +1123,16 @@ void ccontrol::OnEvent(const eventType& theEvent, void* Data1, void* Data2, void
          * than an iServer object as Data2.  Either way should work fine.
          */
         iServer* UplinkServer = Network->findServer(NewServer->getUplinkIntYY());
+        const string uplinkName = UplinkServer ? UplinkServer->getName() : string("(unknown)");
         ccServer* CheckServer = getServer(NewServer->getName());
         inBurst = true;
         if (!CheckServer) {
             MsgChanLog("Unknown server just connected: %s via %s\n", NewServer->getName().c_str(),
-                       UplinkServer->getName().c_str());
+                       uplinkName.c_str());
         } else {
             CheckServer->setLastConnected(::time(0));
-            CheckServer->setUplink(UplinkServer->getName());
+            if (UplinkServer)
+                CheckServer->setUplink(uplinkName);
             CheckServer->setLastNumeric(NewServer->getCharYY());
             CheckServer->setNetServer(NewServer);
             if (dbConnected) {
