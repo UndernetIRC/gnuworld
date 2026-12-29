@@ -3696,16 +3696,15 @@ iClient* dronescan::introduceSpyClient(sqlSpyClient* sc) {
                               string(), // tls_fingerprint
                               sc->getRealname(), ::time(nullptr));
 
+    if (!sc->getAccount().empty()) {
+        ic->setAccount(sc->getAccount()); // also sets +r
+        ic->setAccountID(static_cast<unsigned int>(sc->getAccountId()));
+    }
     if (!MyUplink->AttachClient(ic, this)) {
         delete ic;
         elog << "dronescan::introduceSpyClient> AttachClient failed for spy client " << sc->getId()
              << endl;
         return nullptr;
-    }
-
-    if (!sc->getAccount().empty()) {
-        MyUplink->UserLogin(ic, sc->getAccount(), static_cast<unsigned int>(sc->getAccountId()), 0,
-                            this);
     }
 
     liveSpyClientsMap[sc->getId()] = ic;
