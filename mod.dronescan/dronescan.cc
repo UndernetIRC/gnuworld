@@ -1583,7 +1583,7 @@ void dronescan::processJoinPartChannels() {
     }
     if (IPJQueue.size() > 0)
         IPJQueue.clear();
-    if ((unsigned int)(jcFCInterval - ::time(0)) >= jcJoinsPerIPTime) {
+    if ((unsigned int)(::time(0) - jcFCInterval) >= jcJoinsPerIPTime) {
         jcFloodClients* jcFC;
         jcFCInterval = ::time(0);
         clientsIPFloodMapType::iterator anItr = clientsIPFloodMap.begin();
