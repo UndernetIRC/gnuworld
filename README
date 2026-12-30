@@ -43,6 +43,18 @@ In order to build GNUWorld, you will need a compiler which
 supports the ANSI C++ Standard.  GNUmake is also recommended 
 (gmake).
 
+On Debian or Ubuntu, the following packages are enough to build the
+core and all the database-backed modules (tested on Debian 13 with
+GCC 14 and PostgreSQL 17):
+
+apt install build-essential autoconf automake libtool libltdl-dev \
+	pkg-config libpq-dev liblog4cplus-dev liboath-dev libpcre2-dev \
+	libssl-dev
+
+libcurl4-openssl-dev is optional (HTTP features), and a PostgreSQL
+server is needed at runtime for cservice, ccontrol, openchanfix,
+dronescan and nickserv.
+
 Change into the gnuworld directory, bootstrap the build system, then
 run the configuration script:
 
