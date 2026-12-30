@@ -168,6 +168,7 @@ const std::string eventNames[] = {
     "Client Connect",         /* EVT_NICK */
     "Nick Change",            /* EVT_CHNICK */
     "Account Login",          /* EVT_ACCOUNT */
+    "Account Flags",          /* EVT_ACCOUNT_FLAGS */
     "Raw",                    /* EVT_RAW */
     "XQuery",                 /* EVT_XQUERY */
     "XReply",                 /* EVT_XREPLY */
@@ -181,6 +182,9 @@ const std::string eventNames[] = {
     "Channel Create",         /* EVT_CREATE */
     "Channel Burst"           /* EVT_BURST */
 };
+
+static_assert(sizeof(eventNames) / sizeof(eventNames[0]) == EVT_BURST + 1,
+              "eventNames must have one entry for every network and channel event");
 
 } // namespace gnuworld
 
