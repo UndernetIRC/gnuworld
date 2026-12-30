@@ -346,6 +346,20 @@ for moduleName in $MOD_DIRS; do
   esac
 done
 
+dnl mod.chanfix and mod.openchanfix both build libchanfix.la, so they cannot
+dnl be built together.  When modules are auto-detected, build mod.openchanfix
+dnl (the one GNUWorld.example.conf refers to); when both are requested
+dnl explicitly, stop with an error.
+if test $build_modchanfix = true && test $build_modopenchanfix = true ; then
+	if test x$searchForMods = xyes ; then
+		AC_MSG_WARN([mod.chanfix and mod.openchanfix both build libchanfix.la; building mod.openchanfix only])
+		build_modchanfix=false
+		MOD_DIRS=`echo " $MOD_DIRS " | sed 's/ mod\.chanfix / /'`
+	else
+		AC_MSG_ERROR([mod.chanfix and mod.openchanfix both build libchanfix.la; enable only one of them])
+	fi
+fi
+
 AM_CONDITIONAL(COND_MODCCONTROL,[test $build_modccontrol = true])
 AM_CONDITIONAL(COND_MODCHANFIX,[test $build_modchanfix = true])
 AM_CONDITIONAL(COND_MODCLIENTEXAMPLE,[test $build_modclientExample = true])
